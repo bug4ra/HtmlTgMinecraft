@@ -1,0 +1,135 @@
+def create_simple_minecraft_html_game():
+    """
+    Генерация простого HTML-файла с игрой в стиле Minecraft.
+    """
+    html_content = """
+    <!DOCTYPE html>
+    <html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <title>Simple Minecraft Clone</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+                background-color: #87CEEB; /* Цвет неба */
+                font-family: Arial, sans-serif;
+            }
+            #game-container {
+                position: relative;
+                width: 100vw;
+                height: 100vh;
+            }
+            .block {
+                position: absolute;
+                width: 50px;
+                height: 50px;
+                box-sizing: border-box;
+                border: 1px solid #333;
+            }
+            .grass { background-color: #556B2F; }
+            .dirt { background-color: #8B4513; }
+            .stone { background-color: #808080; }
+            #player {
+                position: absolute;
+                width: 40px;
+                height: 60px;
+                background-color: #FFD700; /* Цвет игрока */
+                border: 2px solid #000;
+                z-index: 10;
+            }
+            #instructions {
+                position: absolute;
+                top: 10px;
+                left: 10px;
+                color: white;
+                background: rgba(0,0,0,0.5);
+                padding: 10px;
+                border-radius: 5px;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="game-container">
+            <div id="instructions">
+                Управление: WASD или Стрелки
+            </div>
+            <div id="player"></div>
+        </div>
+
+        <script>
+            const container = document.getElementById('game-container');
+            const player = document.getElementById('player');
+            
+            // Начальная позиция игрока
+            let playerX = 100;
+            let playerY = 100;
+            const speed = 5;
+
+            // Генерация случайных блоков (простая карта)
+            function generateBlocks() {
+                const blockTypes = ['grass', 'dirt', 'stone'];
+                for (let i = 0; i < 20; i++) {
+                    const block = document.createElement('div');
+                    block.classList.add('block');
+                    block.classList.add(blockTypes[Math.floor(Math.random() * blockTypes.length)]);
+                    
+                    // Случайная позиция
+                    const x = Math.random() * (window.innerWidth - 50);
+                    const y = Math.random() * (window.innerHeight - 50);
+                    
+                    block.style.left = x + 'px';
+                    block.style.top = y + 'px';
+                    
+                    container.appendChild(block);
+                }
+            }
+
+            // Обработка клавиш
+            const keys = {
+                w: false, a: false, s: false, d: false,
+                ArrowUp: false, ArrowLeft: false, ArrowDown: false, ArrowRight: false
+            };
+
+            window.addEventListener('keydown', (e) => {
+                if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+            });
+
+            // Игровой цикл
+            function gameLoop() {
+                // Движение
+                if (keys.w || keys.ArrowUp) playerY -= speed;
+                if (keys.s || keys.ArrowDown) playerY += speed;
+                if (keys.a || keys.ArrowLeft) playerX -= speed;
+                if (keys.d || keys.ArrowRight) playerX += speed;
+
+                // Границы экрана
+                playerX = Math.max(0, Math.min(window.innerWidth - 40, playerX));
+                playerY = Math.max(0, Math.min(window.innerHeight - 60, playerY));
+
+                // Обновление позиции
+                player.style.left = playerX + 'px';
+                player.style.top = playerY + 'px';
+
+                requestAnimationFrame(gameLoop);
+            }
+
+            // Инициализация
+            generateBlocks();
+            gameLoop();
+        </script>
+    </body>
+    </html>
+    """
+    return html_content
+
+# Сохранение в файл
+with open("simple_minecraft.html", "w", encoding="utf-8") as f:
+    f.write(create_simple_minecraft_html_game())
+
+print("Файл simple_minecraft.html успешно создан.")
